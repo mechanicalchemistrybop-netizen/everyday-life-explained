@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Everyday Life, Explained</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0b1120;
+      --content: #111827;
+      --card: #162032;
+      --card-border: #24324a;
+      --border: #2d3e59;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    html.light {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen transition-colors">
+  <div class="max-w-5xl mx-auto px-4 py-5 sm:px-6 sm:py-6 space-y-5">
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[var(--border)] pb-4">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--foreground)]">
+          Everyday Life, Explained
+        </h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">
+          Interactive animations for how the world around us actually works.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]">
+        <span id="daily-badge" class="px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] font-medium">
+          Topic of the Day
+        </span>
+        <span id="topic-count">7 interactive topics</span>
+        <button id="theme-toggle" class="px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--secondary)] cursor-pointer">
+          Light / Dark
+        </button>
+      </div>
+    </header>
+
+    <!-- Topic Tabs -->
+    <nav id="topic-nav" aria-label="Topics" class="flex gap-2 overflow-x-auto whitespace-nowrap pb-1 items-center">
+      <button data-tab="seasons" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-colors cursor-pointer">
+        1. Why Seasons Change
+      </button>
+      <button data-tab="market" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-colors cursor-pointer">
+        2. Share Market
+      </button>
+      <button data-tab="sky" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-colors cursor-pointer">
+        3. Why the Sky Is Blue
+      </button>
+      <button data-tab="compound" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-colors cursor-pointer">
+        4. Compounding
+      </button>
+      <button data-tab="inflation" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-colors cursor-pointer">
+        5. How Inflation Works
+      </button>
+      <button data-tab="internet" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-colors cursor-pointer">
+        6. How the Internet Works
+      </button>
+      <button data-tab="rain" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-colors cursor-pointer">
+        7. How Rain Forms
+      </button>
+      <button id="open-add-modal" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-dashed border-[var(--primary)] text-[var(--primary)] hover:bg-[var(--card)] transition-colors cursor-pointer shrink-0">
+        + Add Topic
+      </button>
+    </nav>
+
+    <!-- PANELS CONTAINER -->
+    <main id="panels-container" class="space-y-4">
+      <!-- PANEL 1: SEASONS -->
+      <section id="panel-seasons" class="topic-panel space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--card-border)] pb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-semibold">Earth's 23.5° Tilt Creates the Seasons</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                It's not about how close Earth is to the Sun—it's which hemisphere tilts toward it.
+              </p>
+            </div>
+            <button id="seasons-toggle" class="px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+              Pause Orbit
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+            <div class="lg:col-span-2 bg-[var(--content)] border border-[var(--card-border)] rounded-lg overflow-hidden">
+              <canvas id="seasons-canvas" class="w-full block"></canvas>
+            </div>
+
+            <div class="space-y-3">
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-[var(--muted-foreground)]">Orbit Position</span>
+                  <span id="seasons-month-label" class="font-semibold text-[var(--foreground)]">June (Solstice)</span>
+                </div>
+                <input id="seasons-slider" type="range" min="0" max="360" value="0" class="w-full accent-[var(--primary)] cursor-pointer" />
+                <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
+                  <div class="p-2 rounded bg-[var(--card)] border border-[var(--card-border)]">
+                    <div class="text-[var(--muted-foreground)]">Northern Hem.</div>
+                    <div id="seasons-north" class="font-semibold mt-0.5">Summer</div>
+                  </div>
+                  <div class="p-2 rounded bg-[var(--card)] border border-[var(--card-border)]">
+                    <div class="text-[var(--muted-foreground)]">Southern Hem.</div>
+                    <div id="seasons-south" class="font-semibold mt-0.5">Winter</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-2 text-xs leading-relaxed">
+                <div class="font-semibold text-[var(--foreground)]">Why does tilt matter?</div>
+                <p class="text-[var(--muted-foreground)]">
+                  1. <strong class="text-[var(--foreground)]">Direct Sunlight:</strong> When your hemisphere tilts toward the Sun, sunbeams hit steeply and concentrate heat on a smaller area.
+                </p>
+                <p class="text-[var(--muted-foreground)]">
+                  2. <strong class="text-[var(--foreground)]">Longer Days:</strong> The tilted side stays in sunlight for more hours each rotation, warming up even more.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 2: SHARE MARKET -->
+      <section id="panel-market" class="topic-panel hidden space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--card-border)] pb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-semibold">Supply &amp; Demand Moves Share Prices</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                A share is a tiny slice of ownership in a company. Its price is simply what buyers and sellers agree on right now.
+              </p>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-[var(--muted-foreground)]">ACME Corp Price</div>
+              <div id="market-price" class="text-lg font-mono font-semibold tabular-nums">$100.00</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+            <div class="lg:col-span-2 bg-[var(--content)] border border-[var(--card-border)] rounded-lg overflow-hidden">
+              <canvas id="market-canvas" class="w-full block"></canvas>
+            </div>
+
+            <div class="space-y-3">
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-2.5">
+                <div class="text-xs font-semibold text-[var(--foreground)]">Be the Market — Place Orders</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="btn-buy" class="px-3 py-2 rounded-md text-xs font-medium bg-[var(--success)] text-white cursor-pointer">
+                    + Buy Shares
+                  </button>
+                  <button id="btn-sell" class="px-3 py-2 rounded-md text-xs font-medium bg-[var(--error)] text-white cursor-pointer">
+                    - Sell Shares
+                  </button>
+                </div>
+                <div class="text-xs font-semibold text-[var(--foreground)] pt-1">Trigger Real-World News</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="btn-good-news" class="px-2.5 py-1.5 rounded-md text-xs border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] cursor-pointer">
+                    Great Earnings
+                  </button>
+                  <button id="btn-bad-news" class="px-2.5 py-1.5 rounded-md text-xs border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] cursor-pointer">
+                    Market Panic
+                  </button>
+                </div>
+                <div class="flex items-center justify-between text-xs pt-1 border-t border-[var(--card-border)]">
+                  <span class="text-[var(--muted-foreground)]">Your Shares: <strong id="market-owned" class="text-[var(--foreground)] font-mono">0</strong></span>
+                  <span id="market-sentiment" class="font-medium">Balanced</span>
+                </div>
+              </div>
+
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-2 text-xs leading-relaxed">
+                <div class="font-semibold text-[var(--foreground)]">How it works in 30 seconds</div>
+                <p class="text-[var(--muted-foreground)]">
+                  • <strong class="text-[var(--foreground)]">More Buyers than Sellers:</strong> Buyers compete by offering higher prices, so the stock goes up.
+                </p>
+                <p class="text-[var(--muted-foreground)]">
+                  • <strong class="text-[var(--foreground)]">More Sellers than Buyers:</strong> Sellers accept lower prices to exit quickly, so the stock drops.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 3: WHY THE SKY IS BLUE -->
+      <section id="panel-sky" class="topic-panel hidden space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--card-border)] pb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-semibold">Rayleigh Scattering: Noon vs. Sunset</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                Sunlight looks white, but it contains every color. Air molecules scatter short blue waves much more than long red waves.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+            <div class="lg:col-span-2 bg-[var(--content)] border border-[var(--card-border)] rounded-lg overflow-hidden">
+              <canvas id="sky-canvas" class="w-full block"></canvas>
+            </div>
+
+            <div class="space-y-3">
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-[var(--muted-foreground)]">Sun Elevation</span>
+                  <span id="sky-time-label" class="font-semibold text-[var(--foreground)]">High Noon</span>
+                </div>
+                <input id="sky-slider" type="range" min="5" max="90" value="75" class="w-full accent-[var(--primary)] cursor-pointer" />
+                <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
+                  <span>Sunset (5°)</span>
+                  <span>Noon (90°)</span>
+                </div>
+              </div>
+
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-2 text-xs leading-relaxed">
+                <div class="font-semibold text-[var(--foreground)]">Why does it change at sunset?</div>
+                <p class="text-[var(--muted-foreground)]">
+                  • <strong class="text-[var(--foreground)]">At Noon:</strong> Light takes a short path through the air. Blue waves bounce around the sky, making it look bright blue.
+                </p>
+                <p class="text-[var(--muted-foreground)]">
+                  • <strong class="text-[var(--foreground)]">At Sunset:</strong> Light travels through much more atmosphere. Almost all the blue scatters away before reaching you, leaving reds and oranges!
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 4: COMPOUND INTEREST -->
+      <section id="panel-compound" class="topic-panel hidden space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--card-border)] pb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-semibold">The Snowball Effect of Compounding</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                When your returns earn their own returns, growth curves upward instead of moving in a straight line.
+              </p>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-[var(--muted-foreground)]">After 30 Years</div>
+              <div id="compound-total" class="text-lg font-mono font-semibold tabular-nums text-[var(--primary)]">$0</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+            <div class="lg:col-span-2 bg-[var(--content)] border border-[var(--card-border)] rounded-lg overflow-hidden">
+              <canvas id="compound-canvas" class="w-full block"></canvas>
+            </div>
+
+            <div class="space-y-3">
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-3">
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs">
+                    <span class="text-[var(--muted-foreground)]">Monthly Saving</span>
+                    <span id="compound-monthly-label" class="font-mono font-semibold">$200/mo</span>
+                  </div>
+                  <input id="compound-monthly" type="range" min="50" max="1000" step="50" value="200" class="w-full accent-[var(--primary)] cursor-pointer" />
+                </div>
+
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs">
+                    <span class="text-[var(--muted-foreground)]">Annual Return</span>
+                    <span id="compound-rate-label" class="font-mono font-semibold">8%</span>
+                  </div>
+                  <input id="compound-rate" type="range" min="1" max="15" step="1" value="8" class="w-full accent-[var(--primary)] cursor-pointer" />
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1 border-t border-[var(--card-border)] text-xs">
+                  <div>
+                    <div class="text-[var(--muted-foreground)]">Cash Put In</div>
+                    <div id="compound-principal" class="font-mono font-semibold mt-0.5">$72,000</div>
+                  </div>
+                  <div>
+                    <div class="text-[var(--muted-foreground)]">Growth Earned</div>
+                    <div id="compound-interest" class="font-mono font-semibold text-[var(--success)] mt-0.5">$226,000</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-2 text-xs leading-relaxed">
+                <div class="font-semibold text-[var(--foreground)]">Time is the secret ingredient</div>
+                <p class="text-[var(--muted-foreground)]">
+                  Notice how the curve starts slow in the first 10 years, then explodes in years 20–30. Most of the final wealth comes from growth on past growth, not your monthly deposits.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 5: INFLATION -->
+      <section id="panel-inflation" class="topic-panel hidden space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--card-border)] pb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-semibold">Too Much Money Chasing Too Few Goods</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                Inflation happens when money grows faster than the stuff we can buy—so each coin buys less.
+              </p>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-[var(--muted-foreground)]">Price of 1 Grocery Basket</div>
+              <div id="inflation-price" class="text-lg font-mono font-semibold tabular-nums text-[var(--warning)]">$10.00</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+            <div class="lg:col-span-2 bg-[var(--content)] border border-[var(--card-border)] rounded-lg overflow-hidden">
+              <canvas id="inflation-canvas" class="w-full block"></canvas>
+            </div>
+
+            <div class="space-y-3">
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-3">
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs">
+                    <span class="text-[var(--muted-foreground)]">Money in Economy</span>
+                    <span id="inflation-money-label" class="font-mono font-semibold">$100</span>
+                  </div>
+                  <input id="inflation-money" type="range" min="50" max="300" step="10" value="100" class="w-full accent-[var(--warning)] cursor-pointer" />
+                </div>
+
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs">
+                    <span class="text-[var(--muted-foreground)]">Baskets Produced</span>
+                    <span id="inflation-goods-label" class="font-mono font-semibold">10 baskets</span>
+                  </div>
+                  <input id="inflation-goods" type="range" min="4" max="20" step="1" value="10" class="w-full accent-[var(--success)] cursor-pointer" />
+                </div>
+
+                <div class="pt-2 border-t border-[var(--card-border)] flex items-center justify-between text-xs">
+                  <span class="text-[var(--muted-foreground)]">Purchasing Power</span>
+                  <span id="inflation-status" class="font-semibold">Normal</span>
+                </div>
+              </div>
+
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-2 text-xs leading-relaxed">
+                <div class="font-semibold text-[var(--foreground)]">Why prices go up</div>
+                <p class="text-[var(--muted-foreground)]">
+                  • <strong class="text-[var(--foreground)]">Demand-Pull:</strong> More cash in people's pockets means more buyers competing for the same items.
+                </p>
+                <p class="text-[var(--muted-foreground)]">
+                  • <strong class="text-[var(--foreground)]">Supply-Shock:</strong> If fewer goods are made (like a bad harvest or factory delay), prices jump too.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 6: INTERNET PACKETS -->
+      <section id="panel-internet" class="topic-panel hidden space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--card-border)] pb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-semibold">Packet Switching: How Data Travels Online</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                Videos and messages aren't sent in one giant piece—they are chopped into tiny numbered packets that find the fastest route.
+              </p>
+            </div>
+            <button id="net-send" class="px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+              Send Photo
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+            <div class="lg:col-span-2 bg-[var(--content)] border border-[var(--card-border)] rounded-lg overflow-hidden">
+              <canvas id="internet-canvas" class="w-full block"></canvas>
+            </div>
+
+            <div class="space-y-3">
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-2.5">
+                <div class="text-xs font-semibold text-[var(--foreground)]">Test Network Resilience</div>
+                <button id="net-break" class="w-full px-3 py-2 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] cursor-pointer">
+                  Cut Middle Cable
+                </button>
+                <div class="flex items-center justify-between text-xs pt-1 border-t border-[var(--card-border)]">
+                  <span class="text-[var(--muted-foreground)]">Packets Delivered</span>
+                  <span id="net-delivered" class="font-mono font-semibold text-[var(--success)]">0 / 0</span>
+                </div>
+              </div>
+
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-2 text-xs leading-relaxed">
+                <div class="font-semibold text-[var(--foreground)]">Why chop data into packets?</div>
+                <p class="text-[var(--muted-foreground)]">
+                  • <strong class="text-[var(--foreground)]">No Traffic Jams:</strong> Everyone's packets can share the same cables at once.
+                </p>
+                <p class="text-[var(--muted-foreground)]">
+                  • <strong class="text-[var(--foreground)]">Self-Healing:</strong> If one router or undersea cable breaks, packets automatically detour around it and reassemble in order at the destination!
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 7: RAIN & CLOUDS -->
+      <section id="panel-rain" class="topic-panel hidden space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--card-border)] pb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-semibold">Evaporation, Condensation &amp; Rain</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                Warm air lifts invisible water vapor up into the cold sky, where it turns into clouds and falls back as rain.
+              </p>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-[var(--muted-foreground)]">Weather State</div>
+              <div id="rain-state" class="text-sm font-semibold text-[var(--primary)]">Light Drizzle</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+            <div class="lg:col-span-2 bg-[var(--content)] border border-[var(--card-border)] rounded-lg overflow-hidden">
+              <canvas id="rain-canvas" class="w-full block"></canvas>
+            </div>
+
+            <div class="space-y-3">
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-3">
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs">
+                    <span class="text-[var(--muted-foreground)]">Sun Heat (Evaporation)</span>
+                    <span id="rain-heat-label" class="font-mono font-semibold">60%</span>
+                  </div>
+                  <input id="rain-heat" type="range" min="10" max="100" value="60" class="w-full accent-[var(--warning)] cursor-pointer" />
+                </div>
+
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs">
+                    <span class="text-[var(--muted-foreground)]">Sky Coldness (Condensation)</span>
+                    <span id="rain-cool-label" class="font-mono font-semibold">60%</span>
+                  </div>
+                  <input id="rain-cool" type="range" min="10" max="100" value="60" class="w-full accent-[var(--primary)] cursor-pointer" />
+                </div>
+              </div>
+
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-2 text-xs leading-relaxed">
+                <div class="font-semibold text-[var(--foreground)]">The 3-Step Water Cycle</div>
+                <p class="text-[var(--muted-foreground)]">
+                  1. <strong class="text-[var(--foreground)]">Evaporation:</strong> Sunlight warms ocean water into rising invisible vapor.
+                </p>
+                <p class="text-[var(--muted-foreground)]">
+                  2. <strong class="text-[var(--foreground)]">Condensation:</strong> High up where it's cold, vapor clings to tiny dust specks to form cloud droplets.
+                </p>
+                <p class="text-[var(--muted-foreground)]">
+                  3. <strong class="text-[var(--foreground)]">Precipitation:</strong> When droplets merge and grow too heavy to float, gravity pulls them down as rain!
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ADD TOPIC MODAL -->
+  <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl max-w-md w-full p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-3">
+        <h3 class="text-base font-semibold">Add Your Own Topic</h3>
+        <button id="close-add-modal" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">✕ Close</button>
+      </div>
+
+      <form id="add-topic-form" class="space-y-3 text-xs">
+        <div>
+          <label class="block text-[var(--muted-foreground)] mb-1">Topic Title</label>
+          <input id="new-title" type="text" required placeholder="e.g., 9. How Batteries Work" class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]" />
+        </div>
+        <div>
+          <label class="block text-[var(--muted-foreground)] mb-1">Short Explanation</label>
+          <input id="new-subtitle" type="text" required placeholder="e.g., Chemical energy pushes electrons through a circuit." class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1">Animation Style</label>
+            <select id="new-style" class="w-full px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="flow">Flow &amp; Stream</option>
+              <option value="wave">Wave &amp; Signal</option>
+              <option value="growth">Growth Curve</option>
+              <option value="particles">Bouncing Particles</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1">Slider Label</label>
+            <input id="new-slider-label" type="text" value="Intensity" class="w-full px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[var(--muted-foreground)] mb-1">Key Takeaways (one per line)</label>
+          <textarea id="new-points" rows="3" placeholder="Step 1: ...&#10;Step 2: ...&#10;Step 3: ..." class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 gap-2">
+          <button type="button" id="export-json-btn" class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] cursor-pointer">
+            Copy topics.json
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">
+            Save &amp; Add Topic
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // --- Theme Helpers ---
+    const themeToggle = document.getElementById('theme-toggle');
+    themeToggle.addEventListener('click', () => {
+      document.documentElement.classList.toggle('light');
+      window.dispatchEvent(new Event('themechange'));
+    });
+
+    function getThemeColors() {
+      const s = getComputedStyle(document.documentElement);
+      const get = (v, fallback) => s.getPropertyValue(v).trim() || fallback;
+      const isLight = document.documentElement.classList.contains('light');
+      return {
+        isLight,
+        fg: get('--foreground', isLight ? '#0f172a' : '#f1f5f9'),
+        muted: get('--muted-foreground', isLight ? '#64748b' : '#94a3b8'),
+        border: get('--border', isLight ? '#cbd5e1' : '#2d3e59'),
+        content: get('--content', isLight ? '#f1f5f9' : '#111827'),
+        card: get('--card', isLight ? '#ffffff' : '#162032'),
+        primary: get('--primary', '#3b82f6'),
+        success: get('--success', '#22c55e'),
+        warning: get('--warning', '#f59e0b'),
+        error: get('--error', '#ef4444'),
+      };
+    }
+
+    function sizeCanvas(canvas, aspectRatio = 0.56) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = Math.max(280, Math.floor(rect.width));
+      const h = Math.max(220, Math.min(380, Math.floor(w * aspectRatio)));
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        canvas.style.height = h + 'px';
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    // --- Tabs ---
+    let activeTab = 'seasons';
+    const topicNames = {
+      seasons: 'Why Seasons Change',
+      market: 'Share Market',
+      sky: 'Why the Sky Is Blue',
+      compound: 'Compounding',
+      inflation: 'How Inflation Works',
+      internet: 'How the Internet Works',
+      rain: 'How Rain Forms'
+    };
+
+    function setActiveTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isCurrent = btn.dataset.tab === tab;
+        btn.classList.toggle('bg-[var(--primary)]', isCurrent);
+        btn.classList.toggle('text-[var(--primary-foreground)]', isCurrent);
+        btn.classList.toggle('border-transparent', isCurrent);
+        btn.classList.toggle('bg-[var(--card)]', !isCurrent);
+        btn.classList.toggle('text-[var(--foreground)]', !isCurrent);
+        btn.classList.toggle('border-[var(--border)]', !isCurrent);
+      });
+      document.querySelectorAll('.topic-panel').forEach(p => {
+        p.classList.toggle('hidden', p.id !== 'panel-' + tab);
+      });
+      if (tab === 'compound') drawCompound();
+    }
+
+    document.getElementById('topic-nav').addEventListener('click', e => {
+      const btn = e.target.closest('.tab-btn');
+      if (btn) setActiveTab(btn.dataset.tab);
+    });
+    setActiveTab('seasons');
+
+    // =========================================================
+    // 1. SEASONS SIMULATION
+    // =========================================================
+    let seasonsAngle = 0;
+    let seasonsPlaying = true;
+    const seasonsSlider = document.getElementById('seasons-slider');
+    const seasonsToggle = document.getElementById('seasons-toggle');
+    const seasonsMonthLabel = document.getElementById('seasons-month-label');
+    const seasonsNorth = document.getElementById('seasons-north');
+    const seasonsSouth = document.getElementById('seasons-south');
+    const seasonsCanvas = document.getElementById('seasons-canvas');
+
+    seasonsToggle.addEventListener('click', () => {
+      seasonsPlaying = !seasonsPlaying;
+      seasonsToggle.textContent = seasonsPlaying ? 'Pause Orbit' : 'Play Orbit';
+    });
+    seasonsSlider.addEventListener('input', () => {
+      seasonsPlaying = false;
+      seasonsToggle.textContent = 'Play Orbit';
+      seasonsAngle = Number(seasonsSlider.value);
+      updateSeasonLabels();
+    });
+
+    function updateSeasonLabels() {
+      const a = ((seasonsAngle % 360) + 360) % 360;
+      const months = [
+        'June (Solstice)', 'July', 'August', 'September (Equinox)',
+        'October', 'November', 'December (Solstice)', 'January',
+        'February', 'March (Equinox)', 'April', 'May'
+      ];
+      seasonsMonthLabel.textContent = months[Math.round(a / 30) % 12];
+      let n = 'Spring 🌸', s = 'Autumn 🍂';
+      if (a >= 315 || a < 45) { n = 'Summer ☀️'; s = 'Winter ❄️'; }
+      else if (a >= 45 && a < 135) { n = 'Autumn 🍂'; s = 'Spring 🌸'; }
+      else if (a >= 135 && a < 225) { n = 'Winter ❄️'; s = 'Summer ☀️'; }
+      seasonsNorth.textContent = n;
+      seasonsSouth.textContent = s;
+    }
+
+    function drawSeasons(time) {
+      const { ctx, w, h } = sizeCanvas(seasonsCanvas, 0.58);
+      const c = getThemeColors();
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = c.isLight ? '#0f172a' : '#090d16';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      for (let i = 0; i < 36; i++) ctx.fillRect((i * 97) % w, (i * 53) % h, 1.5, 1.5);
+
+      const cx = w / 2, cy = h / 2;
+      const rx = Math.min(w * 0.36, 210), ry = Math.min(h * 0.32, 110);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const sunPulse = 26 + Math.sin(time * 0.004) * 2;
+      const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, sunPulse * 1.9);
+      grad.addColorStop(0, '#fef08a');
+      grad.addColorStop(0.45, '#f59e0b');
+      grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, sunPulse * 1.9, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Sun', cx, cy + 36);
+
+      const rad = (seasonsAngle * Math.PI) / 180;
+      const ex = cx + Math.cos(rad) * rx;
+      const ey = cy - Math.sin(rad) * ry;
+      const rayAngle = Math.atan2(ey - cy, ex - cx);
+
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.35)';
+      ctx.lineWidth = 1.5;
+      for (let offset = -12; offset <= 12; offset += 12) {
+        const px = -Math.sin(rayAngle) * offset, py = Math.cos(rayAngle) * offset;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(rayAngle) * 26 + px, cy + Math.sin(rayAngle) * 26 + py);
+        ctx.lineTo(ex - Math.cos(rayAngle) * 24 + px, ey - Math.sin(rayAngle) * 24 + py);
+        ctx.stroke();
+      }
+
+      ctx.save();
+      ctx.translate(ex, ey);
+      ctx.rotate((23.5 * Math.PI) / 180);
+      const er = 18;
+      ctx.fillStyle = '#2563eb';
+      ctx.beginPath();
+      ctx.arc(0, 0, er, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.arc(-5, -4, 6, 0, Math.PI * 2);
+      ctx.arc(6, 5, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-er, 0);
+      ctx.lineTo(er, 0);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -er - 10);
+      ctx.lineTo(0, er + 10);
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('N', 0, -er - 14);
+      ctx.fillText('S', 0, er + 22);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(ex, ey);
+      ctx.rotate(rayAngle);
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, -Math.PI / 2, Math.PI / 2);
+      ctx.fill();
+      ctx.restore();
+
+      if (seasonsPlaying) {
+        seasonsAngle = (seasonsAngle + 0.35) % 360;
+        seasonsSlider.value = Math.floor(seasonsAngle);
+        updateSeasonLabels();
+      }
+    }
+
+    // =========================================================
+    // 2. SHARE MARKET SIMULATION
+    // =========================================================
+    const marketCanvas = document.getElementById('market-canvas');
+    const marketPriceEl = document.getElementById('market-price');
+    const marketOwnedEl = document.getElementById('market-owned');
+    const marketSentimentEl = document.getElementById('market-sentiment');
+
+    let stockPrice = 100;
+    let priceHistory = Array.from({ length: 60 }, (_, i) => 100 + Math.sin(i * 0.2) * 1.5);
+    let ownedShares = 0, buyPressure = 0, sellPressure = 0, orderParticles = [];
+
+    function spawnOrder(type, count = 1) {
+      for (let i = 0; i < count; i++) {
+        orderParticles.push({ type, y: 0, alpha: 1, label: type === 'buy' ? 'BUY' : 'SELL' });
+      }
+    }
+    document.getElementById('btn-buy').addEventListener('click', () => {
+      buyPressure += 2.6; ownedShares += 1; marketOwnedEl.textContent = ownedShares; spawnOrder('buy', 2);
+    });
+    document.getElementById('btn-sell').addEventListener('click', () => {
+      sellPressure += 2.6; if (ownedShares > 0) ownedShares -= 1; marketOwnedEl.textContent = ownedShares; spawnOrder('sell', 2);
+    });
+    document.getElementById('btn-good-news').addEventListener('click', () => {
+      buyPressure += 6.5; spawnOrder('buy', 5);
+    });
+    document.getElementById('btn-bad-news').addEventListener('click', () => {
+      sellPressure += 6.5; spawnOrder('sell', 5);
+    });
+
+    let lastMarketTick = 0;
+    function drawMarket(time) {
+      const { ctx, w, h } = sizeCanvas(marketCanvas, 0.58);
+      const c = getThemeColors();
+      ctx.clearRect(0, 0, w, h);
+
+      if (time - lastMarketTick > 90) {
+        lastMarketTick = time;
+        const net = (buyPressure - sellPressure) * 0.45 + (Math.random() - 0.5) * 0.9;
+        stockPrice = Math.max(10, stockPrice + net);
+        priceHistory.push(stockPrice);
+        if (priceHistory.length > 60) priceHistory.shift();
+        buyPressure *= 0.85;
+        sellPressure *= 0.85;
+        marketPriceEl.textContent = '$' + stockPrice.toFixed(2);
+        const diff = buyPressure - sellPressure;
+        if (diff > 0.8) { marketSentimentEl.textContent = 'Buyers Driving Up ↑'; marketSentimentEl.style.color = c.success; }
+        else if (diff < -0.8) { marketSentimentEl.textContent = 'Sellers Pushing Down ↓'; marketSentimentEl.style.color = c.error; }
+        else { marketSentimentEl.textContent = 'Balanced ↔'; marketSentimentEl.style.color = c.muted; }
+      }
+
+      const padL = 48, padR = 16, padT = 24, padB = 28;
+      const cw = w - padL - padR, ch = h - padT - padB;
+      const minP = Math.min(...priceHistory) - 4, maxP = Math.max(...priceHistory) + 4;
+      const range = Math.max(8, maxP - minP);
+
+      ctx.strokeStyle = c.border; ctx.lineWidth = 1; ctx.fillStyle = c.muted; ctx.font = '12px monospace'; ctx.textAlign = 'right';
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (ch * i) / 4;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        ctx.fillText('$' + (maxP - (range * i) / 4).toFixed(0), padL - 6, y + 4);
+      }
+
+      const isUp = priceHistory[priceHistory.length - 1] >= priceHistory[0];
+      const lineColor = isUp ? c.success : c.error;
+      ctx.beginPath();
+      priceHistory.forEach((p, idx) => {
+        const x = padL + (idx / (priceHistory.length - 1)) * cw;
+        const y = padT + ((maxP - p) / range) * ch;
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = lineColor; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.lineTo(padL + cw, padT + ch); ctx.lineTo(padL, padT + ch); ctx.closePath();
+      ctx.fillStyle = isUp ? 'rgba(34, 197, 94, 0.14)' : 'rgba(239, 68, 68, 0.14)';
+      ctx.fill();
+
+      const lastY = padT + ((maxP - stockPrice) / range) * ch;
+      ctx.fillStyle = lineColor; ctx.beginPath(); ctx.arc(padL + cw, lastY, 5, 0, Math.PI * 2); ctx.fill();
+
+      orderParticles.forEach(p => {
+        p.y -= 1.2; p.alpha -= 0.025;
+        ctx.fillStyle = p.type === 'buy' ? c.success : c.error;
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(p.label, padL + cw - 36, Math.max(20, lastY + p.y));
+        ctx.globalAlpha = 1;
+      });
+      orderParticles = orderParticles.filter(p => p.alpha > 0);
+    }
+
+    // =========================================================
+    // 3. WHY THE SKY IS BLUE
+    // =========================================================
+    const skyCanvas = document.getElementById('sky-canvas');
+    const skySlider = document.getElementById('sky-slider');
+    const skyTimeLabel = document.getElementById('sky-time-label');
+
+    skySlider.addEventListener('input', () => {
+      const deg = Number(skySlider.value);
+      if (deg > 60) skyTimeLabel.textContent = 'High Noon (' + deg + '°)';
+      else if (deg > 25) skyTimeLabel.textContent = 'Afternoon (' + deg + '°)';
+      else skyTimeLabel.textContent = 'Sunset (' + deg + '°)';
+    });
+
+    function drawSky(time) {
+      const { ctx, w, h } = sizeCanvas(skyCanvas, 0.58);
+      const deg = Number(skySlider.value);
+      const t = (deg - 5) / 85;
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+      if (t > 0.45) { skyGrad.addColorStop(0, '#1d4ed8'); skyGrad.addColorStop(1, '#93c5fd'); }
+      else { skyGrad.addColorStop(0, '#1e293b'); skyGrad.addColorStop(0.55, '#ea580c'); skyGrad.addColorStop(1, '#fde047'); }
+      ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, w, h);
+
+      const groundY = h - 38;
+      ctx.fillStyle = '#15803d'; ctx.fillRect(0, groundY, w, 38);
+      const obsX = w * 0.2;
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(obsX, groundY - 22, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(obsX - 4, groundY - 16, 8, 16);
+
+      const dist = Math.min(w * 0.65, 320), rad = (deg * Math.PI) / 180;
+      const sunX = obsX + Math.cos(rad) * dist, sunY = groundY - Math.sin(rad) * (h * 0.72);
+      ctx.fillStyle = t > 0.4 ? '#fef08a' : '#fb923c';
+      ctx.beginPath(); ctx.arc(sunX, sunY, 20, 0, Math.PI * 2); ctx.fill();
+
+      for (let i = 1; i <= 6; i++) {
+        const frac = ((i / 6) + (time * 0.0005)) % 1;
+        const lx = sunX + (obsX - sunX) * frac, ly = sunY + (groundY - 20 - sunY) * frac;
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(lx, ly, 4, 0, Math.PI * 2); ctx.fill();
+        const sa = (i * 2.1) + time * 0.003, sr = 14 + (1 - t) * 28;
+        ctx.fillStyle = '#60a5fa'; ctx.beginPath(); ctx.arc(lx + Math.cos(sa) * sr, ly + Math.sin(sa) * sr, 3.5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.75)'; ctx.fillRect(12, 12, 225, 44);
+      ctx.fillStyle = '#60a5fa'; ctx.font = '12px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('● Blue light scatters everywhere', 22, 30);
+      ctx.fillStyle = '#f87171';
+      ctx.fillText('● Red light travels straighter', 22, 47);
+    }
+
+    // =========================================================
+    // 4. COMPOUND INTEREST
+    // =========================================================
+    const compoundCanvas = document.getElementById('compound-canvas');
+    const monthlySlider = document.getElementById('compound-monthly');
+    const rateSlider = document.getElementById('compound-rate');
+    const monthlyLabel = document.getElementById('compound-monthly-label');
+    const rateLabel = document.getElementById('compound-rate-label');
+    const totalEl = document.getElementById('compound-total');
+    const principalEl = document.getElementById('compound-principal');
+    const interestEl = document.getElementById('compound-interest');
+    const fmtMoney = n => '$' + Math.round(n).toLocaleString('en-US');
+
+    function drawCompound() {
+      const { ctx, w, h } = sizeCanvas(compoundCanvas, 0.58);
+      const c = getThemeColors();
+      ctx.clearRect(0, 0, w, h);
+
+      const monthly = Number(monthlySlider.value), rate = Number(rateSlider.value) / 100;
+      monthlyLabel.textContent = '$' + monthly + '/mo';
+      rateLabel.textContent = Math.round(rate * 100) + '%';
+
+      const years = 30, simpleData = [], compoundData = [];
+      let bal = 0; const mRate = rate / 12;
+      for (let y = 0; y <= years; y++) {
+        simpleData.push(y * 12 * monthly);
+        compoundData.push(bal);
+        for (let m = 0; m < 12; m++) bal = (bal + monthly) * (1 + mRate);
+      }
+      totalEl.textContent = fmtMoney(compoundData[years]);
+      principalEl.textContent = fmtMoney(simpleData[years]);
+      interestEl.textContent = fmtMoney(compoundData[years] - simpleData[years]);
+
+      const padL = 62, padR = 18, padT = 24, padB = 30;
+      const cw = w - padL - padR, ch = h - padT - padB;
+      const maxVal = Math.max(compoundData[years] * 1.08, 10000);
+
+      ctx.strokeStyle = c.border; ctx.fillStyle = c.muted; ctx.font = '12px monospace'; ctx.textAlign = 'right';
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (ch * i) / 4, val = maxVal * (1 - i / 4);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        ctx.fillText(val >= 1000 ? '$' + Math.round(val / 1000) + 'k' : '$' + Math.round(val), padL - 8, y + 4);
+      }
+      ctx.textAlign = 'center';
+      [0, 10, 20, 30].forEach(yr => ctx.fillText(yr + 'y', padL + (yr / years) * cw, h - 10));
+
+      ctx.beginPath();
+      compoundData.forEach((v, yr) => {
+        const x = padL + (yr / years) * cw, y = padT + (1 - v / maxVal) * ch;
+        if (yr === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = c.success; ctx.lineWidth = 3; ctx.stroke();
+      ctx.lineTo(padL + cw, padT + ch); ctx.lineTo(padL, padT + ch); ctx.closePath();
+      ctx.fillStyle = 'rgba(34, 197, 94, 0.16)'; ctx.fill();
+
+      ctx.beginPath();
+      simpleData.forEach((v, yr) => {
+        const x = padL + (yr / years) * cw, y = padT + (1 - v / maxVal) * ch;
+        if (yr === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = c.muted; ctx.setLineDash([5, 4]); ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+
+      ctx.textAlign = 'left'; ctx.font = '12px sans-serif';
+      ctx.fillStyle = c.success; ctx.fillText('— Total with Compounding', padL + 10, padT + 14);
+      ctx.fillStyle = c.muted; ctx.fillText('-- Cash Put In', padL + 10, padT + 32);
+    }
+    monthlySlider.addEventListener('input', drawCompound);
+    rateSlider.addEventListener('input', drawCompound);
+
+    // =========================================================
+    // 5. INFLATION
+    // =========================================================
+    const inflationCanvas = document.getElementById('inflation-canvas');
+    const infMoneySlider = document.getElementById('inflation-money');
+    const infGoodsSlider = document.getElementById('inflation-goods');
+    const infMoneyLabel = document.getElementById('inflation-money-label');
+    const infGoodsLabel = document.getElementById('inflation-goods-label');
+    const infPriceEl = document.getElementById('inflation-price');
+    const infStatusEl = document.getElementById('inflation-status');
+
+    function drawInflation(time) {
+      const { ctx, w, h } = sizeCanvas(inflationCanvas, 0.58);
+      const c = getThemeColors();
+      ctx.clearRect(0, 0, w, h);
+
+      const money = Number(infMoneySlider.value), goods = Number(infGoodsSlider.value), price = money / goods;
+      infMoneyLabel.textContent = '$' + money;
+      infGoodsLabel.textContent = goods + ' baskets';
+      infPriceEl.textContent = '$' + price.toFixed(2);
+      if (price > 16) { infStatusEl.textContent = 'High Inflation (Coins buy less)'; infStatusEl.style.color = c.error; }
+      else if (price < 7) { infStatusEl.textContent = 'Strong Buying Power'; infStatusEl.style.color = c.success; }
+      else { infStatusEl.textContent = 'Balanced'; infStatusEl.style.color = c.primary; }
+
+      const coinCount = Math.round(money / 10);
+      ctx.fillStyle = c.muted; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Money Supply (' + coinCount + ' coins)', w * 0.25, 26);
+
+      for (let i = 0; i < coinCount; i++) {
+        const col = i % 6, row = Math.floor(i / 6), bob = Math.sin(time * 0.004 + i * 0.6) * 2.5;
+        const cx = w * 0.08 + col * 28, cy = 54 + row * 30 + bob;
+        ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#78350f'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('$', cx, cy + 4);
+      }
+
+      ctx.fillStyle = c.muted; ctx.font = 'bold 18px sans-serif'; ctx.fillText('→', w * 0.5, h * 0.5);
+      ctx.font = '12px sans-serif'; ctx.fillText('chases', w * 0.5, h * 0.5 + 18);
+      ctx.font = 'bold 12px sans-serif'; ctx.fillText('Available Goods (' + goods + ' baskets)', w * 0.75, 26);
+
+      for (let i = 0; i < goods; i++) {
+        const col = i % 5, row = Math.floor(i / 5), gx = w * 0.58 + col * 34, gy = 48 + row * 36;
+        ctx.fillStyle = c.success; ctx.fillRect(gx, gy, 24, 20);
+        ctx.fillStyle = '#ffffff'; ctx.font = '12px sans-serif'; ctx.fillText('🍎', gx + 12, gy + 15);
+      }
+
+      ctx.fillStyle = c.card; ctx.fillRect(16, h - 42, w - 32, 28);
+      ctx.strokeStyle = c.border; ctx.strokeRect(16, h - 42, w - 32, 28);
+      ctx.fillStyle = c.fg; ctx.font = '12px monospace';
+      ctx.fillText('$' + money + ' ÷ ' + goods + ' baskets = $' + price.toFixed(2) + ' per basket', w / 2, h - 24);
+    }
+
+    // =========================================================
+    // 6. INTERNET PACKET SWITCHING
+    // =========================================================
+    const netCanvas = document.getElementById('internet-canvas');
+    const netSendBtn = document.getElementById('net-send');
+    const netBreakBtn = document.getElementById('net-break');
+    const netDeliveredEl = document.getElementById('net-delivered');
+    let middleBroken = false, packets = [], totalSent = 0, totalDelivered = 0;
+
+    netBreakBtn.addEventListener('click', () => {
+      middleBroken = !middleBroken;
+      netBreakBtn.textContent = middleBroken ? 'Repair Middle Cable' : 'Cut Middle Cable';
+    });
+
+    function launchPackets() {
+      const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899'];
+      for (let i = 0; i < 4; i++) {
+        totalSent++;
+        let route = i % 3;
+        if (middleBroken && route === 1) route = i % 2 === 0 ? 0 : 2;
+        packets.push({ id: i + 1, route, progress: -i * 0.14, color: colors[i], done: false });
+      }
+      netDeliveredEl.textContent = totalDelivered + ' / ' + totalSent;
+    }
+    netSendBtn.addEventListener('click', launchPackets);
+
+    function drawInternet() {
+      const { ctx, w, h } = sizeCanvas(netCanvas, 0.58);
+      const c = getThemeColors();
+      ctx.clearRect(0, 0, w, h);
+
+      const start = { x: w * 0.12, y: h * 0.5, label: 'You' };
+      const end = { x: w * 0.88, y: h * 0.5, label: 'Friend' };
+      const routers = [
+        { x: w * 0.5, y: h * 0.2, label: 'Router A' },
+        { x: w * 0.5, y: h * 0.5, label: 'Router B' },
+        { x: w * 0.5, y: h * 0.8, label: 'Router C' }
+      ];
+
+      routers.forEach((r, idx) => {
+        const isCut = middleBroken && idx === 1;
+        ctx.strokeStyle = isCut ? c.error : c.border; ctx.lineWidth = isCut ? 2 : 2.5;
+        if (isCut) ctx.setLineDash([6, 6]);
+        ctx.beginPath(); ctx.moveTo(start.x, start.y); ctx.lineTo(r.x, r.y); ctx.lineTo(end.x, end.y); ctx.stroke();
+        ctx.setLineDash([]);
+      });
+
+      if (middleBroken) {
+        ctx.fillStyle = c.error; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('✕ Cable Cut', w * 0.31, h * 0.5 - 10);
+      }
+
+      packets.forEach(p => {
+        p.progress += 0.012;
+        if (p.progress < 0) return;
+        if (p.progress >= 1 && !p.done) {
+          p.done = true; totalDelivered++; netDeliveredEl.textContent = totalDelivered + ' / ' + totalSent; return;
+        }
+        if (p.done) return;
+        let rIdx = p.route; if (middleBroken && rIdx === 1) rIdx = p.id % 2 === 0 ? 0 : 2;
+        const mid = routers[rIdx];
+        const px = p.progress < 0.5 ? start.x + (mid.x - start.x) * (p.progress * 2) : mid.x + (end.x - mid.x) * ((p.progress - 0.5) * 2);
+        const py = p.progress < 0.5 ? start.y + (mid.y - start.y) * (p.progress * 2) : mid.y + (end.y - mid.y) * ((p.progress - 0.5) * 2);
+
+        ctx.fillStyle = p.color; ctx.beginPath(); ctx.roundRect(px - 10, py - 10, 20, 20, 4); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('#' + p.id, px, py + 4);
+      });
+      packets = packets.filter(p => !p.done);
+
+      [start, end, ...routers].forEach((n, idx) => {
+        ctx.fillStyle = (middleBroken && idx === 3) ? c.error : c.primary;
+        ctx.beginPath(); ctx.arc(n.x, n.y, idx < 2 ? 18 : 14, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = c.fg; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(n.label, n.x, n.y + (idx < 2 ? 32 : 28));
+      });
+    }
+
+    // =========================================================
+    // 7. RAIN & CLOUDS
+    // =========================================================
+    const rainCanvas = document.getElementById('rain-canvas');
+    const rainHeatSlider = document.getElementById('rain-heat');
+    const rainCoolSlider = document.getElementById('rain-cool');
+    const rainHeatLabel = document.getElementById('rain-heat-label');
+    const rainCoolLabel = document.getElementById('rain-cool-label');
+    const rainStateEl = document.getElementById('rain-state');
+    let vapors = Array.from({ length: 18 }, (_, i) => ({ x: Math.random(), y: 0.7 + Math.random() * 0.2, s: 0.002 + (i % 3) * 0.001 }));
+    let drops = Array.from({ length: 28 }, () => ({ x: Math.random(), y: 0.25 + Math.random() * 0.6 }));
+
+    function drawRain() {
+      const { ctx, w, h } = sizeCanvas(rainCanvas, 0.58);
+      const c = getThemeColors();
+      ctx.clearRect(0, 0, w, h);
+
+      const heat = Number(rainHeatSlider.value), cool = Number(rainCoolSlider.value);
+      rainHeatLabel.textContent = heat + '%'; rainCoolLabel.textContent = cool + '%';
+      const rainIntensity = (heat * cool) / 10000;
+      if (rainIntensity > 0.55) rainStateEl.textContent = 'Heavy Downpour ⛈️';
+      else if (rainIntensity > 0.25) rainStateEl.textContent = 'Steady Rain 🌧️';
+      else if (rainIntensity > 0.1) rainStateEl.textContent = 'Cloudy / Light Mist ☁️';
+      else rainStateEl.textContent = 'Clear Dry Sky ☀️';
+
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, c.isLight ? '#bae6fd' : '#0f172a'); bg.addColorStop(1, c.isLight ? '#e0f2fe' : '#1e293b');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(w * 0.85, 42, 16 + heat * 0.08, 0, Math.PI * 2); ctx.fill();
+      const seaY = h - 42; ctx.fillStyle = '#0284c7'; ctx.fillRect(0, seaY, w, 42);
+
+      const activeVapors = Math.max(3, Math.round((heat / 100) * vapors.length));
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      for (let i = 0; i < activeVapors; i++) {
+        const v = vapors[i]; v.y -= v.s * (0.5 + heat / 80); if (v.y < 0.24) v.y = 0.86;
+        ctx.beginPath(); ctx.arc(v.x * w * 0.8 + w * 0.1, v.y * h, 3, 0, Math.PI * 2); ctx.fill();
+      }
+
+      const cloudShade = Math.round(245 - rainIntensity * 90);
+      ctx.fillStyle = `rgb(${cloudShade}, ${cloudShade}, ${Math.min(255, cloudShade + 10)})`;
+      const cloudY = 66, cloudW = 80 + rainIntensity * 110, cx = w * 0.45;
+      ctx.beginPath();
+      ctx.arc(cx - cloudW * 0.35, cloudY, 22 + rainIntensity * 12, 0, Math.PI * 2);
+      ctx.arc(cx, cloudY - 12, 30 + rainIntensity * 16, 0, Math.PI * 2);
+      ctx.arc(cx + cloudW * 0.35, cloudY, 22 + rainIntensity * 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      const activeDrops = Math.round(rainIntensity * drops.length);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+      for (let i = 0; i < activeDrops; i++) {
+        const d = drops[i]; d.y += 0.015 + rainIntensity * 0.015; if (d.y > 0.88) d.y = 0.25;
+        const dx = cx - cloudW * 0.4 + d.x * (cloudW * 0.8), dy = d.y * h;
+        ctx.beginPath(); ctx.moveTo(dx, dy); ctx.lineTo(dx - 2, dy + 10); ctx.stroke();
+      }
+
+      ctx.fillStyle = c.fg; ctx.font = '12px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('1. Warm vapor rises ↑', 14, seaY - 10);
+      ctx.fillText('2. Cools into clouds', 14, 24);
+    }
+
+    // =========================================================
+    // CUSTOM & REMOTE TOPICS ENGINE (topics.json + localStorage)
+    // =========================================================
+    const STORAGE_KEY = 'everyday_life_custom_topics_v1';
+    const customTopicsMap = new Map();
+
+    function getSavedTopics() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+      catch { return []; }
+    }
+    function saveTopics(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function renderCustomTopic(topic, isLocal) {
+      if (customTopicsMap.has(topic.id)) return;
+      customTopicsMap.set(topic.id, topic);
+      topicNames[topic.id] = topic.title;
+
+      // Add tab button before "+ Add Topic"
+      const addBtn = document.getElementById('open-add-modal');
+      const tabBtn = document.createElement('button');
+      tabBtn.dataset.tab = topic.id;
+      tabBtn.className = 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-colors cursor-pointer bg-[var(--card)] text-[var(--foreground)] border-[var(--border)]';
+      tabBtn.textContent = topic.title;
+      addBtn.parentNode.insertBefore(tabBtn, addBtn);
+
+      // Build panel
+      const panel = document.createElement('section');
+      panel.id = 'panel-' + topic.id;
+      panel.className = 'topic-panel hidden space-y-4';
+      const pointsHtml = (topic.points || []).map(pt =>
+        `<p class="text-[var(--muted-foreground)]">• ${pt.replace(/</g, '&lt;')}</p>`
+      ).join('') || '<p class="text-[var(--muted-foreground)]">Interactive custom animation.</p>';
+
+      panel.innerHTML = `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--card-border)] pb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-semibold">${topic.title.replace(/</g, '&lt;')}</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">${(topic.subtitle || '').replace(/</g, '&lt;')}</p>
+            </div>
+            ${isLocal ? `<button data-delete="${topic.id}" class="delete-topic-btn px-2.5 py-1 rounded-md text-xs border border-[var(--error)] text-[var(--error)] hover:bg-[var(--content)] cursor-pointer">Delete</button>` : ''}
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+            <div class="lg:col-span-2 bg-[var(--content)] border border-[var(--card-border)] rounded-lg overflow-hidden">
+              <canvas id="canvas-${topic.id}" class="w-full block"></canvas>
+            </div>
+            <div class="space-y-3">
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-2">
+                <div class="flex justify-between text-xs">
+                  <span class="text-[var(--muted-foreground)]">${(topic.sliderLabel || 'Intensity').replace(/</g, '&lt;')}</span>
+                  <span id="val-${topic.id}" class="font-mono font-semibold">50%</span>
+                </div>
+                <input id="slider-${topic.id}" type="range" min="10" max="100" value="50" class="w-full accent-[var(--primary)] cursor-pointer" />
+              </div>
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-2 text-xs leading-relaxed">
+                <div class="font-semibold text-[var(--foreground)]">Key Takeaways</div>
+                ${pointsHtml}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('panels-container').appendChild(panel);
+
+      const slider = panel.querySelector(`#slider-${topic.id}`);
+      const valLabel = panel.querySelector(`#val-${topic.id}`);
+      slider.addEventListener('input', () => { valLabel.textContent = slider.value + '%'; });
+
+      const delBtn = panel.querySelector('.delete-topic-btn');
+      if (delBtn) {
+        delBtn.addEventListener('click', () => {
+          const updated = getSavedTopics().filter(t => t.id !== topic.id);
+          saveTopics(updated);
+          tabBtn.remove();
+          panel.remove();
+          customTopicsMap.delete(topic.id);
+          delete topicNames[topic.id];
+          setActiveTab('seasons');
+          updateHeaderStats();
+        });
+      }
+      updateHeaderStats();
+    }
+
+    function drawCustomTopic(topic, time) {
+      const canvas = document.getElementById('canvas-' + topic.id);
+      if (!canvas) return;
+      const { ctx, w, h } = sizeCanvas(canvas, 0.58);
+      const c = getThemeColors();
+      ctx.clearRect(0, 0, w, h);
+
+      const slider = document.getElementById('slider-' + topic.id);
+      const val = slider ? Number(slider.value) / 100 : 0.5;
+      const speed = 0.002 + val * 0.006;
+
+      if (topic.style === 'wave') {
+        ctx.strokeStyle = c.primary; ctx.lineWidth = 3; ctx.beginPath();
+        for (let x = 0; x <= w; x += 4) {
+          const y = h / 2 + Math.sin(x * (0.015 + val * 0.03) - time * speed) * (30 + val * 65);
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      } else if (topic.style === 'growth') {
+        const pad = 40, cw = w - pad * 2, ch = h - pad * 2;
+        ctx.strokeStyle = c.border; ctx.strokeRect(pad, pad, cw, ch);
+        ctx.strokeStyle = c.success; ctx.lineWidth = 3; ctx.beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const frac = i / 40;
+          const x = pad + frac * cw;
+          const y = pad + ch - Math.pow(frac, 1 + val * 2.5) * ch;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      } else if (topic.style === 'particles') {
+        const count = Math.round(8 + val * 22);
+        for (let i = 0; i < count; i++) {
+          const x = ((Math.sin(time * speed * 0.4 + i * 1.7) + 1) / 2) * (w - 40) + 20;
+          const y = ((Math.cos(time * speed * 0.5 + i * 2.3) + 1) / 2) * (h - 40) + 20;
+          ctx.fillStyle = i % 2 === 0 ? c.primary : c.warning;
+          ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill();
+        }
+      } else {
+        // 'flow'
+        ctx.strokeStyle = c.border; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(30, h / 2); ctx.lineTo(w - 30, h / 2); ctx.stroke();
+        const count = 8;
+        for (let i = 0; i < count; i++) {
+          const frac = ((i / count) + time * speed * 0.08) % 1;
+          const x = 30 + frac * (w - 60);
+          const y = h / 2 + Math.sin(frac * Math.PI * 2) * (20 + val * 30);
+          ctx.fillStyle = c.primary; ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+
+    function updateHeaderStats() {
+      const keys = Object.keys(topicNames);
+      document.getElementById('topic-count').textContent = keys.length + ' interactive topics';
+      const dayIndex = Math.floor(Date.now() / 86400000) % keys.length;
+      document.getElementById('daily-badge').textContent = 'Today: ' + topicNames[keys[dayIndex]];
+    }
+
+    // Modal Controls
+    const addModal = document.getElementById('add-modal');
+    document.getElementById('open-add-modal').addEventListener('click', () => {
+      addModal.classList.remove('hidden'); addModal.classList.add('flex');
+    });
+    document.getElementById('close-add-modal').addEventListener('click', () => {
+      addModal.classList.add('hidden'); addModal.classList.remove('flex');
+    });
+
+    document.getElementById('add-topic-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('new-title').value.trim();
+      const subtitle = document.getElementById('new-subtitle').value.trim();
+      const style = document.getElementById('new-style').value;
+      const sliderLabel = document.getElementById('new-slider-label').value.trim() || 'Intensity';
+      const points = document.getElementById('new-points').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const id = 'custom_' + Date.now();
+      const topic = { id, title, subtitle, style, sliderLabel, points };
+
+      const list = getSavedTopics();
+      list.push(topic);
+      saveTopics(list);
+      renderCustomTopic(topic, true);
+      setActiveTab(id);
+
+      e.target.reset();
+      addModal.classList.add('hidden'); addModal.classList.remove('flex');
+    });
+
+    document.getElementById('export-json-btn').addEventListener('click', async () => {
+      const data = JSON.stringify(getSavedTopics(), null, 2);
+      await navigator.clipboard.writeText(data);
+      document.getElementById('export-json-btn').textContent = 'Copied!';
+      setTimeout(() => { document.getElementById('export-json-btn').textContent = 'Copy topics.json'; }, 1500);
+    });
+
+    // Load from topics.json + localStorage
+    async function initCustomTopics() {
+      try {
+        const res = await fetch('./topics.json', { cache: 'no-store' });
+        if (res.ok) {
+          const remoteTopics = await res.json();
+          if (Array.isArray(remoteTopics)) remoteTopics.forEach(t => renderCustomTopic(t, false));
+        }
+      } catch { /* ignore if offline file:// */ }
+      getSavedTopics().forEach(t => renderCustomTopic(t, true));
+      updateHeaderStats();
+    }
+
+    // --- Animation Loop ---
+    function loop(time) {
+      if (activeTab === 'seasons') drawSeasons(time);
+      else if (activeTab === 'market') drawMarket(time);
+      else if (activeTab === 'sky') drawSky(time);
+      else if (activeTab === 'inflation') drawInflation(time);
+      else if (activeTab === 'internet') drawInternet();
+      else if (activeTab === 'rain') drawRain();
+      else if (customTopicsMap.has(activeTab)) drawCustomTopic(customTopicsMap.get(activeTab), time);
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('resize', () => { if (activeTab === 'compound') drawCompound(); });
+    window.addEventListener('themechange', () => { if (activeTab === 'compound') drawCompound(); });
+
+    updateSeasonLabels();
+    launchPackets();
+    initCustomTopics();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

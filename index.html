@@ -84,6 +84,9 @@
       <button data-tab="rain" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-colors cursor-pointer">
         7. How Rain Forms
       </button>
+      <button data-tab="lightning" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-colors cursor-pointer">
+        8. How Lightning Occurs
+      </button>
       <button id="open-add-modal" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-dashed border-[var(--primary)] text-[var(--primary)] hover:bg-[var(--card)] transition-colors cursor-pointer shrink-0">
         + Add Topic
       </button>
@@ -472,6 +475,64 @@
           </div>
         </div>
       </section>
+
+      <!-- PANEL 8: LIGHTNING -->
+      <section id="panel-lightning" class="topic-panel hidden space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--card-border)] pb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-semibold">Static Electricity on a Giant Scale</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                Ice and water droplets collide inside storm clouds, separating electric charges until a giant spark jumps through the air.
+              </p>
+            </div>
+            <button id="lightning-strike-btn" class="px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--warning)] text-black cursor-pointer">
+              ⚡ Trigger Strike
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+            <div class="lg:col-span-2 bg-[var(--content)] border border-[var(--card-border)] rounded-lg overflow-hidden">
+              <canvas id="lightning-canvas" class="w-full block"></canvas>
+            </div>
+
+            <div class="space-y-3">
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-3">
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs">
+                    <span class="text-[var(--muted-foreground)]">Storm Intensity</span>
+                    <span id="lightning-storm-label" class="font-mono font-semibold">65%</span>
+                  </div>
+                  <input id="lightning-storm" type="range" min="15" max="100" value="65" class="w-full accent-[var(--warning)] cursor-pointer" />
+                </div>
+
+                <div class="space-y-1 pt-1 border-t border-[var(--card-border)]">
+                  <div class="flex justify-between text-xs">
+                    <span class="text-[var(--muted-foreground)]">Charge Buildup</span>
+                    <span id="lightning-charge-label" class="font-mono font-semibold text-[var(--warning)]">0%</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-[var(--card)] overflow-hidden">
+                    <div id="lightning-charge-bar" class="h-full bg-[var(--warning)] transition-all duration-75" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-2 text-xs leading-relaxed">
+                <div class="font-semibold text-[var(--foreground)]">How a bolt happens</div>
+                <p class="text-[var(--muted-foreground)]">
+                  1. <strong class="text-[var(--foreground)]">Charge Separation:</strong> Updrafts bang ice crystals together—positive (+) charges rise to the cloud top, negative (−) sink to the base.
+                </p>
+                <p class="text-[var(--muted-foreground)]">
+                  2. <strong class="text-[var(--foreground)]">Ground Attraction:</strong> The negative cloud base attracts positive (+) charges on the ground and tall trees below.
+                </p>
+                <p class="text-[var(--muted-foreground)]">
+                  3. <strong class="text-[var(--foreground)]">Flash &amp; Thunder:</strong> When voltage gets huge, a jagged spark bridges the gap, superheating air to create thunder!
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -574,7 +635,8 @@
       compound: 'Compounding',
       inflation: 'How Inflation Works',
       internet: 'How the Internet Works',
-      rain: 'How Rain Forms'
+      rain: 'How Rain Forms',
+      lightning: 'How Lightning Occurs'
     };
 
     function setActiveTab(tab) {
@@ -1145,6 +1207,161 @@
     }
 
     // =========================================================
+    // 8. LIGHTNING SIMULATION
+    // =========================================================
+    const lightningCanvas = document.getElementById('lightning-canvas');
+    const lightningStormSlider = document.getElementById('lightning-storm');
+    const lightningStormLabel = document.getElementById('lightning-storm-label');
+    const lightningChargeLabel = document.getElementById('lightning-charge-label');
+    const lightningChargeBar = document.getElementById('lightning-charge-bar');
+    const lightningStrikeBtn = document.getElementById('lightning-strike-btn');
+
+    let lightningCharge = 0;
+    let boltAlpha = 0;
+    let boltPoints = [];
+    let thunderRadius = 0;
+    let thunderActive = false;
+
+    function triggerLightningBolt(w, h) {
+      boltAlpha = 1;
+      lightningCharge = 0;
+      thunderRadius = 8;
+      thunderActive = true;
+      const startX = w * (0.38 + Math.random() * 0.24);
+      const startY = 82;
+      const endX = startX + (Math.random() - 0.5) * 60;
+      const endY = h - 48;
+      boltPoints = [{ x: startX, y: startY }];
+      const steps = 10;
+      for (let i = 1; i < steps; i++) {
+        const t = i / steps;
+        boltPoints.push({
+          x: startX + (endX - startX) * t + (Math.random() - 0.5) * 34,
+          y: startY + (endY - startY) * t
+        });
+      }
+      boltPoints.push({ x: endX, y: endY });
+    }
+
+    lightningStrikeBtn.addEventListener('click', () => {
+      const rect = lightningCanvas.parentElement.getBoundingClientRect();
+      const w = Math.max(280, Math.floor(rect.width));
+      const h = Math.max(220, Math.min(380, Math.floor(w * 0.58)));
+      triggerLightningBolt(w, h);
+    });
+
+    function drawLightning(time) {
+      const { ctx, w, h } = sizeCanvas(lightningCanvas, 0.58);
+      const c = getThemeColors();
+      ctx.clearRect(0, 0, w, h);
+
+      const intensity = Number(lightningStormSlider.value);
+      lightningStormLabel.textContent = intensity + '%';
+
+      // Build charge over time
+      lightningCharge = Math.min(100, lightningCharge + (intensity / 100) * 0.55);
+      if (lightningCharge >= 100) {
+        triggerLightningBolt(w, h);
+      }
+      lightningChargeLabel.textContent = Math.round(lightningCharge) + '%';
+      lightningChargeBar.style.width = Math.round(lightningCharge) + '%';
+
+      // Stormy sky backdrop (flashes bright briefly on strike)
+      const skyBg = ctx.createLinearGradient(0, 0, 0, h);
+      if (boltAlpha > 0.55) {
+        skyBg.addColorStop(0, '#475569');
+        skyBg.addColorStop(1, '#94a3b8');
+      } else {
+        skyBg.addColorStop(0, '#090d16');
+        skyBg.addColorStop(1, '#1e293b');
+      }
+      ctx.fillStyle = skyBg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Ground & tree silhouette
+      const groundY = h - 42;
+      ctx.fillStyle = '#064e3b';
+      ctx.fillRect(0, groundY, w, 42);
+
+      // Ground positive (+) charges attracted to cloud base
+      const groundCharges = Math.max(2, Math.round((lightningCharge / 100) * 7));
+      ctx.fillStyle = '#f87171';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'center';
+      for (let i = 0; i < groundCharges; i++) {
+        const gx = w * 0.22 + i * (w * 0.56 / 6);
+        ctx.fillText('+', gx, groundY - 6);
+      }
+
+      // Storm cloud
+      const cx = w * 0.5;
+      const cy = 54;
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.arc(cx - 75, cy + 8, 30, 0, Math.PI * 2);
+      ctx.arc(cx - 25, cy - 6, 40, 0, Math.PI * 2);
+      ctx.arc(cx + 30, cy - 4, 38, 0, Math.PI * 2);
+      ctx.arc(cx + 78, cy + 10, 28, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Positive (+) charges at top of cloud, Negative (-) charges at bottom
+      const numCharges = Math.max(2, Math.round((lightningCharge / 100) * 6));
+      ctx.font = 'bold 14px sans-serif';
+      for (let i = 0; i < numCharges; i++) {
+        const ox = cx - 65 + i * 26;
+        const jitter = Math.sin(time * 0.008 + i) * 2;
+        ctx.fillStyle = '#f87171';
+        ctx.fillText('+', ox, cy - 12 + jitter);
+        ctx.fillStyle = '#60a5fa';
+        ctx.fillText('−', ox, cy + 32 - jitter);
+      }
+
+      // Thunder shockwave ring
+      if (thunderActive && boltPoints.length > 0) {
+        const midPt = boltPoints[Math.floor(boltPoints.length / 2)];
+        thunderRadius += 4.5;
+        const waveAlpha = Math.max(0, 1 - thunderRadius / (w * 0.6));
+        if (waveAlpha <= 0) {
+          thunderActive = false;
+        } else {
+          ctx.strokeStyle = `rgba(148, 163, 184, ${waveAlpha * 0.65})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(midPt.x, midPt.y, thunderRadius, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // Lightning bolt
+      if (boltAlpha > 0 && boltPoints.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(253, 224, 71, ${boltAlpha})`;
+        ctx.lineWidth = 4;
+        ctx.shadowColor = '#fef08a';
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        boltPoints.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(255, 255, 255, ${boltAlpha})`;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.restore();
+        boltAlpha = Math.max(0, boltAlpha - 0.045);
+      }
+
+      // Labels
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('+ Top of cloud', 12, 22);
+      ctx.fillText('− Bottom of cloud', 12, 40);
+    }
+
+    // =========================================================
     // CUSTOM & REMOTE TOPICS ENGINE (topics.json + localStorage)
     // =========================================================
     const STORAGE_KEY = 'everyday_life_custom_topics_v1';
@@ -1345,6 +1562,7 @@
       else if (activeTab === 'inflation') drawInflation(time);
       else if (activeTab === 'internet') drawInternet();
       else if (activeTab === 'rain') drawRain();
+      else if (activeTab === 'lightning') drawLightning(time);
       else if (customTopicsMap.has(activeTab)) drawCustomTopic(customTopicsMap.get(activeTab), time);
       requestAnimationFrame(loop);
     }
